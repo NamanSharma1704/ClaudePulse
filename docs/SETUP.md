@@ -21,7 +21,8 @@ If you already have a Discord server, skip to [Step 3](#step-3-make-a-channel-fo
 - [Choose which messages you get](#choose-which-messages-you-get)
 - [Change the webhook](#change-the-webhook)
 - [Check it or send the samples again](#check-it-or-send-the-samples-again)
-- [Use it on another PC or with other people](#use-it-on-another-pc-or-with-other-people)
+- [Share a server with other people](#share-a-server-with-other-people)
+- [Use it on another PC](#use-it-on-another-pc)
 - [Update](#update)
 - [Uninstall](#uninstall)
 - [What the installer changes on your PC](#what-the-installer-changes-on-your-pc)
@@ -158,9 +159,30 @@ Press **Ctrl+V** to paste, or right-click inside the window if that does nothing
 
 If you copied something else since step 4, go back to Discord and click **Copy Webhook URL** again first.
 
+### Say whose messages these are
+
+The installer then asks one more question:
+
+```
+Whose messages are these? This helps when several people share a Discord server.
+Enter your Discord user ID to be @mentioned, or just a name. Press Enter to skip.
+User ID or name:
+```
+
+If you are the only person on the server, press **Enter** to skip it.
+
+If you share the server, use your Discord user ID. It is a long number, not your username, and it lets Discord ping you. Leave the installer open and get it like this:
+
+1. In Discord, click the gear icon next to your name at the bottom left to open **User Settings**.
+2. Click **Advanced** and turn on **Developer Mode**. This only adds a few menu entries for copying IDs.
+3. Close the settings. Right-click your own name, in the member list or on a message you wrote, and click **Copy User ID**.
+4. Go back to the installer, paste the number and press **Enter**.
+
+You can also type a plain name, such as `Sam`. It appears in your messages but cannot ping you.
+
 ### Wait for the checks
 
-The installer now does everything else. When it works, the window looks like this. The text in your window may name different folders and versions.
+The installer now does everything else. When it works, the window looks like this. The text in your window may name different folders and versions, and the INFO line is missing if you skipped the last question.
 
 ```
 Webhook stored, encrypted for your Windows account, in CLAUDEPULSE_DISCORD_WEBHOOK.
@@ -179,6 +201,7 @@ Checking the installation...
 [ OK ] common.ps1 is installed and current
 [ OK ] notify.ps1 is installed and current
 [ OK ] config.json is valid
+[INFO] Messages mention the Discord user 123456789012345678
 [ OK ] Group Policy allows local scripts
 [ OK ] A webhook is stored
 [ OK ] The webhook can be read and is a Discord URL
@@ -246,6 +269,8 @@ That's it. ClaudePulse now works in every local Claude Code session, including a
 | ❌ TASK FAILED | Claude's service returned an error, such as a usage limit or an expired sign-in | Open Claude; the message says which kind of error it was |
 | ⚠️ TASK FAILED (tool error) | One command or tool failed while Claude was working | Usually nothing. Claude often fixes this itself, and TASK COMPLETED follows |
 
+If you entered a user ID or name, each message ends with it, for example "for @sam".
+
 **Project** is the name of the folder Claude is working in. **Session** is a short code that tells sessions apart when you have several open.
 
 If you stop Claude yourself, no completed message is sent.
@@ -274,7 +299,8 @@ This example switches off the started and tool error messages:
   "completed": true,
   "approval": true,
   "failed": true,
-  "toolFailures": false
+  "toolFailures": false,
+  "user": ""
 }
 ```
 
@@ -285,6 +311,7 @@ This example switches off the started and tool error messages:
 | `approval` | 🔐 APPROVAL REQUIRED |
 | `failed` | ❌ TASK FAILED |
 | `toolFailures` | ⚠️ TASK FAILED (tool error) |
+| `user` | Whose messages these are: a Discord user ID or a name, in quotes. Leave it empty for none |
 
 The change applies from the next message. You don't need to restart anything.
 
@@ -324,20 +351,49 @@ This sends one sample. The choices are `Started`, `Completed`, `Approval`, `Fail
 powershell -ExecutionPolicy Bypass -File .\Test-Notifications.ps1 -Event Approval
 ```
 
-## Use it on another PC or with other people
+## Share a server with other people
+
+Several people can use ClaudePulse in the same Discord server, even in the same channel. Each message then says whose it is:
+
+```
+✅ TASK COMPLETED in my-project for @sam
+✅ TASK COMPLETED in their-project for @alex
+```
+
+1. Everyone installs ClaudePulse on their own PC, following this guide from step 4.
+2. Everyone creates their own webhook. This needs the Manage Webhooks permission; the server's owner can also create the webhooks and send each person theirs privately.
+3. Everyone enters their own Discord user ID when the installer asks. See [Say whose messages these are](#say-whose-messages-these-are).
+
+With a user ID, Discord pings only that person, and only for TASK COMPLETED, APPROVAL REQUIRED and TASK FAILED. The other messages show the name without a ping.
+
+To be alerted only about your own Claude, right-click the server's icon, choose **Notification Settings** and select **Only @mentions** instead of the setting from step 5. Each person does this for themselves.
+
+Everyone who can see the channel can read the messages, including the names of your project folders. If you don't want that, give each person a private channel. In a private channel, Discord can only alert people who have access to it.
+
+People with the Manage Webhooks permission can also see the server's other webhooks and their addresses, so only give it to people you trust.
+
+### Change or remove the name
+
+Open a window in the ClaudePulse folder as in [Change the webhook](#change-the-webhook), steps 2 and 3, and run this with your own ID or name:
+
+```powershell
+.\Install.cmd -User 123456789012345678
+```
+
+To remove it, use `-User ""`.
+
+## Use it on another PC
 
 ClaudePulse is installed for one Windows account on one PC. Repeat steps 6 to 8 on each PC, and in each Windows account, that should send messages.
 
-The messages do not say which PC or person they came from. Create a separate webhook for each one, and give it a name such as `ClaudePulse laptop` or `ClaudePulse Sam`. That name appears next to the message. The webhooks can all post in the same channel.
-
-Don't send other people your webhook URL. Everyone can create their own.
+To see which PC a message came from, create a separate webhook for each one and name it in Discord, for example `ClaudePulse laptop`. That name appears as the sender.
 
 ## Update
 
 1. Download and extract the new version as in [Step 7](#step-7-download-claudepulse).
 2. Double-click its `Install.cmd`.
 
-It keeps your webhook and your choices.
+It keeps your webhook and your choices. If your old version did not ask whose messages these are, it asks once.
 
 ## Uninstall
 

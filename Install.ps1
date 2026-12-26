@@ -7,11 +7,13 @@ Safe to run again. It updates the handler, keeps your config.json and never adds
 .PARAMETER ResetWebhook
 Asks for a new webhook URL even if one is already stored.
 .PARAMETER SkipWebhook
-Installs the hooks without asking for a webhook. Nothing is sent until one is stored.
+Installs the hooks without asking any questions. Nothing is sent until a webhook is stored.
+.PARAMETER User
+Whose messages these are: a Discord user ID, which mentions you, or a plain name. Use "" to remove it.
 .PARAMETER ClaudeDir
 Claude's settings folder. Defaults to CLAUDE_CONFIG_DIR, or .claude in your user folder.
 #>
-param([switch]$ResetWebhook, [switch]$SkipWebhook, [string]$ClaudeDir)
+param([switch]$ResetWebhook, [switch]$SkipWebhook, [string]$User, [string]$ClaudeDir)
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\src\common.ps1"
@@ -60,6 +62,20 @@ try {
         Unblock-File -LiteralPath (Join-Path $target $file)
     }
     if (-not (Test-Path -LiteralPath "$target\config.json")) { Copy-Item -LiteralPath "$PSScriptRoot\src\config.json" -Destination $target }
+
+    # Asked once. An empty answer is saved too, so updating does not ask again.
+    $config = try { [IO.File]::ReadAllText("$target\config.json") | ConvertFrom-Json } catch { $null }
+    $setUser = $PSBoundParameters.ContainsKey('User')
+    if ($config -and -not $setUser -and -not $SkipWebhook -and $null -eq $config.user) {
+        Write-Host "`nWhose messages are these? This helps when several people share a Discord server."
+        Write-Host 'Enter your Discord user ID to be @mentioned, or just a name. Press Enter to skip.'
+        $User = Read-Host 'User ID or name'
+        $setUser = $true
+    }
+    if ($config -and $setUser) {
+        $config | Add-Member -NotePropertyName user -NotePropertyValue $User.Trim() -Force
+        [IO.File]::WriteAllText("$target\config.json", (ConvertTo-PulseJson $config).Replace("`n", "`r`n") + "`r`n")
+    }
 
     Add-PulseHooks $settings.Data (Join-Path $target 'notify.ps1')
     $backup = Save-PulseSettings $settings

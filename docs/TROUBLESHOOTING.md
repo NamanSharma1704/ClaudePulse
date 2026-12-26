@@ -57,7 +57,17 @@ The hook did not run. Check these in order:
 
 It is sent only when Claude is waiting for you. In auto mode, Claude approves or denies most actions itself, and those send nothing.
 
+## The name or mention is wrong
+
+- `@unknown-user`, or a number instead of a name: the user ID is wrong, or that person is not on the server. Copy the ID again as described in [SETUP.md](SETUP.md#say-whose-messages-these-are).
+- The name appears but does not ping you: it is a plain name, not a user ID. TASK STARTED and tool errors never ping.
+- The mention looks right but you get no alert: check that you can see the channel, that the server is not muted, and that Discord allows notifications for @mentions.
+- To change it, run `.\Install.cmd -User <your ID or name>`.
+
 ## There are too many messages
+
+If you share a channel, set the server's notifications to **Only @mentions** in Discord, so you are alerted only about your own Claude.
+
 
 Set `toolFailures` or `started` to `false` in `config.json`. See [SETUP.md](SETUP.md#choose-which-messages-you-get).
 

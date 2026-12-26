@@ -50,6 +50,8 @@ try { $config = [IO.File]::ReadAllText("$target\config.json") | ConvertFrom-Json
 $expected = 'started', 'completed', 'approval', 'failed', 'toolFailures'
 $bad = @($expected | Where-Object { $config.$_ -isnot [bool] })
 Show-Check 'config.json is valid' ($config -and -not $bad) "Each of these must be true or false: $($expected -join ', ')"
+if ($config.user -match '^\s*(<@!?)?\d{17,20}>?\s*$') { Write-Host "[INFO] Messages mention the Discord user $($config.user)" }
+elseif ($config.user) { Write-Host "[INFO] Messages show the name $($config.user). Only a Discord user ID can ping you" }
 $policy = @('MachinePolicy', 'UserPolicy' | ForEach-Object { Get-ExecutionPolicy -Scope $_ })
 Show-Check 'Group Policy allows local scripts' (-not ($policy -match 'Restricted|AllSigned')) 'Your administrator blocks unsigned scripts.'
 

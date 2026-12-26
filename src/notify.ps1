@@ -37,10 +37,11 @@ function Read-PulseEvent([byte[]]$Bytes) {
 }
 
 function Get-PulseConfig {
-    $config = @{ started = $true; completed = $true; approval = $true; failed = $true; toolFailures = $true }
+    $config = @{ started = $true; completed = $true; approval = $true; failed = $true; toolFailures = $true; user = '' }
     try {
         $file = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'config.json')) | ConvertFrom-Json
         foreach ($key in @($config.Keys)) { if ($file.$key -is [bool]) { $config[$key] = $file.$key } }
+        $config.user = [string]$file.user
     } catch { Write-PulseLog 'config.json is missing or invalid; using defaults' }
     $config
 }
@@ -50,6 +51,18 @@ function Get-SafeName([string]$Text, [int]$Max) {
     $clean = ($Text -replace '[\x00-\x1f`]', '').Trim()
     if ($clean.Length -gt $Max) { $clean = $clean.Substring(0, $Max) }
     if ($clean) { $clean } else { 'unknown' }
+}
+
+function Get-UserId([string]$User) {
+    # Accepts a copied ID (17 to 20 digits) or a copied mention such as <@123...>.
+    if ($User.Trim() -match '^(<@!?)?(\d{17,20})>?$') { $Matches[2] }
+}
+
+function Get-UserLabel([string]$User) {
+    # Discord turns an ID into a real mention. Any other text is shown as a plain name.
+    $id = Get-UserId $User
+    $name = $User.Trim().TrimStart('@')
+    if ($id) { " for <@$id>" } elseif ($name) { " for ``$(Get-SafeName $name 32)``" } else { '' }
 }
 
 function Get-ProjectName($Data) {
@@ -71,7 +84,7 @@ function Get-Notification($Data) {
             $text = 'Claude finished responding.'
             if ($Data.running -eq 1) { $text += ' 1 background task is still running.' }
             if ($Data.running -gt 1) { $text += " $($Data.running) background tasks are still running." }
-            @{ Key = 'completed'; Once = $true; Title = 'TASK COMPLETED'; Emoji = 0x2705; Color = 0x2ECC71; Text = $text }
+            @{ Key = 'completed'; Once = $true; Ping = $true; Title = 'TASK COMPLETED'; Emoji = 0x2705; Color = 0x2ECC71; Text = $text }
         }
         'PermissionRequest' {
             $text = switch ($Data.tool_name) {
@@ -79,7 +92,7 @@ function Get-Notification($Data) {
                 'ExitPlanMode' { 'Claude has a plan ready for you to review.' }
                 default { "Claude needs your permission to use $tool." }
             }
-            @{ Key = 'approval'; Title = 'APPROVAL REQUIRED'; Emoji = 0x1F510; Color = 0xF1C40F; Text = $text }
+            @{ Key = 'approval'; Ping = $true; Title = 'APPROVAL REQUIRED'; Emoji = 0x1F510; Color = 0xF1C40F; Text = $text }
         }
         'StopFailure' {
             $reasons = @{
@@ -96,7 +109,7 @@ function Get-Notification($Data) {
             }
             $text = $reasons[[string]$Data.error]
             if (-not $text) { $text = 'The Claude API returned an error.' }
-            @{ Key = 'failed'; Title = 'TASK FAILED'; Emoji = 0x274C; Color = 0xE74C3C; Text = $text }
+            @{ Key = 'failed'; Ping = $true; Title = 'TASK FAILED'; Emoji = 0x274C; Color = 0xE74C3C; Text = $text }
         }
         'PostToolUseFailure' {
             if ($Data.is_interrupt -eq 'true') { return }
@@ -141,7 +154,8 @@ try {
     [Console]::OpenStandardInput().CopyTo($buffer)
     $data = Read-PulseEvent $buffer.ToArray()
     $note = Get-Notification $data
-    if (-not $note -or -not (Get-PulseConfig)[$note.Key]) { exit 0 }
+    $config = Get-PulseConfig
+    if (-not $note -or -not $config[$note.Key]) { exit 0 }
 
     $session = Get-SafeName ($data.session_id -replace '[^\w-]', '') 8
     $label = "$($data.hook_event_name) session=$session"
@@ -151,8 +165,9 @@ try {
 
     $project = Get-ProjectName $data
     $body = @{
-        content          = '{0} **{1}** in `{2}`' -f [char]::ConvertFromUtf32($note.Emoji), $note.Title, $project
-        allowed_mentions = @{ parse = @() }
+        content          = '{0} **{1}** in `{2}`{3}' -f [char]::ConvertFromUtf32($note.Emoji), $note.Title, $project, (Get-UserLabel $config.user)
+        # Only the person this PC belongs to can be alerted, and only when it matters.
+        allowed_mentions = @{ parse = @(); users = @(if ($note.Ping) { Get-UserId $config.user }) }
         embeds           = @(@{
                 description = $note.Text
                 color       = $note.Color

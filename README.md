@@ -30,6 +30,8 @@ Administrator rights are not needed.
 
 The installer checks everything and posts four sample messages to your channel. To remove ClaudePulse, double-click `Uninstall.cmd`.
 
+Several people can share one Discord channel. Each message can end with the person's name or a real @mention, such as "TASK COMPLETED in `my-project` for @sam", and Discord then pings only that person. See [Share a server with other people](docs/SETUP.md#share-a-server-with-other-people).
+
 Each person installs it on their own PC with their own webhook. Nothing in this folder contains a webhook or any personal setting, so you can pass it on as it is.
 
 New to Discord? [docs/SETUP.md](docs/SETUP.md) explains every step, starting with creating an account. If something does not arrive, see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
@@ -61,11 +63,12 @@ logs\claudepulse.log
 - Hooks are registered with `async`, so Claude does not wait for them. The handler always exits 0 and prints nothing, so a failed delivery cannot block Claude or end up in its context.
 - Deliveries retry up to three times on timeouts, rate limits and Discord server errors, for about half a minute at most.
 - The webhook is read from storage on every event. A new webhook works at once, with no restart.
+- A mention can only alert the user ID saved on that PC, and only for completed, approval and failed messages. Folder names and tool names can never mention anyone.
 - Each request gets one started and one completed message, even if another Stop hook sends Claude back to work.
 
 ## What is sent
 
-The status, the folder name, the first eight characters of the session ID, the time, and one fixed sentence. That sentence can include a tool name, such as Bash, or a count of background tasks.
+The status, the folder name, the first eight characters of the session ID, the time, and one fixed sentence. If you set a user ID or name, that is included too. That sentence can include a tool name, such as Bash, or a count of background tasks.
 
 The handler skips over prompts, replies, commands, file contents and error text. It does look at the start of a prompt to recognise turns that Claude started itself, and discards it straight after.
 

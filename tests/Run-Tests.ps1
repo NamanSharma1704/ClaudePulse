@@ -118,6 +118,15 @@ $dir = New-ClaudeDir 'fresh' $null
 Assert 'install works with no settings.json' { (Install $dir) -eq 0 -and (Get-OurCount $dir) -eq '1,1,1,1,1' }
 Assert 'uninstall twice is harmless' { (Uninstall $dir) -eq 0 -and (Uninstall $dir) -eq 0 -and -not (Test-Path "$dir\hooks") }
 
+$dir = New-ClaudeDir 'user' $null
+[void](Install $dir)
+$config = "$dir\hooks\claudepulse\config.json"
+[IO.File]::WriteAllText($config, '{"started":false,"completed":true,"approval":true,"failed":true,"toolFailures":true}')
+& "$root\Install.ps1" -ClaudeDir $dir -SkipWebhook -User " Zo$([char]0xEB) " *> "$temp\last.txt"
+Assert '-User saves the name and keeps the other choices' { $c = [IO.File]::ReadAllText($config) | ConvertFrom-Json; $c.user -ceq "Zo$([char]0xEB)" -and $c.started -eq $false -and $c.completed }
+[void](Install $dir)
+Assert 'updating keeps the name' { ([IO.File]::ReadAllText($config) | ConvertFrom-Json).user -ceq "Zo$([char]0xEB)" }
+
 $dir = New-ClaudeDir 'empty' @()
 Assert 'install works with an empty settings.json' { (Install $dir) -eq 0 -and (Get-OurCount $dir) -eq '1,1,1,1,1' }
 
@@ -247,6 +256,15 @@ $off = New-Handler 'handler-off'
 $badConfig = New-Handler 'handler-badconfig'
 [IO.File]::WriteAllText("$badConfig\hooks\claudepulse\config.json", '{oops')
 
+# Three people who share one channel, and one who tries to be everyone
+$sam = '123456789012345678'
+$people = @{ id = "`"$sam`""; number = '987654321098765432'; name = '"@cool_sam_"'; hostile = '"@everyone` <@&1>"' }
+$homes = @{}
+foreach ($person in $people.Keys) {
+    $homes[$person] = New-Handler "handler-$person"
+    [IO.File]::WriteAllText("$($homes[$person])\hooks\claudepulse\config.json", "{`"user`":$($people[$person])}")
+}
+
 $twice = New-Event 'Stop'
 $odd = '{"tool_input":{"a":1,"A":2,"":3,"hook_event_name":"Stop","text":"' + ('x' * 5MB) + '"},' + "`n  " + '"session_id":"odd-json","hook_event_name":"PermissionRequest","tool_name":"Write","cwd":"D:\\Work\\my-project"}'
 $unicode = "D:\Work\$([char]0x65E5)$([char]0x672C) ``@everyone`` **x**"
@@ -284,6 +302,14 @@ $cases = @(
     , @('off', $off, "$http/ok/off", (New-Event 'UserPromptSubmit'))
     , @('offother', $off, "$http/ok/offother", (New-Event 'Stop'))
     , @('badconfig', $badConfig, "$http/ok/badconfig", (New-Event 'Stop'))
+    , @('idstarted', $homes.id, "$http/ok/idstarted", (New-Event 'UserPromptSubmit'))
+    , @('idcompleted', $homes.id, "$http/ok/idcompleted", (New-Event 'Stop'))
+    , @('idapproval', $homes.id, "$http/ok/idapproval", (New-Event 'PermissionRequest' @{ tool_name = 'Bash' }))
+    , @('idfailed', $homes.id, "$http/ok/idfailed", (New-Event 'StopFailure' @{ error = 'rate_limit' }))
+    , @('idtool', $homes.id, "$http/ok/idtool", (New-Event 'PostToolUseFailure' @{ tool_name = 'Bash' }))
+    , @('number', $homes.number, "$http/ok/number", (New-Event 'Stop'))
+    , @('name', $homes.name, "$http/ok/name", (New-Event 'Stop'))
+    , @('hostile', $homes.hostile, "$http/ok/hostile", (New-Event 'Stop'))
     , @('nowebhook', $main, 'https://example.com/ok/nowebhook', (New-Event 'Stop' @{ session_id = 'nowebhk1' }))
 )
 Write-Host "Handler ($($cases.Count) events, up to 8 at a time)"
@@ -331,6 +357,14 @@ Assert 'a worktree shows its repository name' { (Get-Message 'worktree').embeds[
 $message = Get-Message 'unicode'
 Assert 'a hostile folder name cannot mention or format' { $message.embeds[0].fields[0].value -ceq "``$([char]0x65E5)$([char]0x672C) @everyone **x**``" -and
     $message.allowed_mentions.PSObject.Properties['parse'] -and @($message.allowed_mentions.parse).Count -eq 0 }
+function Get-Pinged([string]$Case) { $m = Get-Message $Case; if (@($m.allowed_mentions.parse).Count) { 'parse is not empty' } else { @($m.allowed_mentions.users) -join ',' } }
+Assert 'a user ID is mentioned in every message' { @('idstarted', 'idcompleted', 'idapproval', 'idfailed', 'idtool' | Where-Object { (Get-Message $_).content.EndsWith(" in ``my-project`` for <@$sam>") }).Count -eq 5 }
+Assert 'completed, approval and failed ping that user' { (Get-Pinged 'idcompleted') -ceq $sam -and (Get-Pinged 'idapproval') -ceq $sam -and (Get-Pinged 'idfailed') -ceq $sam }
+Assert 'started and tool errors do not ping' { (Get-Pinged 'idstarted') -eq '' -and (Get-Pinged 'idtool') -eq '' }
+Assert 'an ID written without quotes works' { (Get-Pinged 'number') -ceq '987654321098765432' -and (Get-Message 'number').content -like '*<@987654321098765432>' }
+Assert 'a plain name is shown and pings nobody' { (Get-Message 'name').content.EndsWith(' for `cool_sam_`') -and (Get-Pinged 'name') -eq '' }
+Assert 'a hostile name cannot mention anyone' { (Get-Message 'hostile').content.EndsWith(' for `everyone <@&1>`') -and (Get-Pinged 'hostile') -eq '' }
+Assert 'without a user nothing is added' { (Get-Message 'completed').content.EndsWith(' in `my-project`') -and (Get-Pinged 'completed') -eq '' }
 Assert 'a 5 MB event with unusual keys still works' { (Get-Message 'odd').embeds[0].description -like '*use Write.' }
 Assert 'an event switched off in config.json is not sent' { (Get-Sent 'off').Count -eq 0 -and (Get-Sent 'offother').Count -eq 1 }
 Assert 'a broken config.json falls back to defaults' { (Get-Sent 'badconfig').Count -eq 1 }
