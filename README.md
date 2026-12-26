@@ -32,7 +32,7 @@ The installer checks everything and posts four sample messages to your channel. 
 
 Each person installs it on their own PC with their own webhook. Nothing in this folder contains a webhook or any personal setting, so you can pass it on as it is.
 
-The full walkthrough is in [docs/SETUP.md](docs/SETUP.md). If something does not arrive, see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+New to Discord? [docs/SETUP.md](docs/SETUP.md) explains every step, starting with creating an account. If something does not arrive, see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 ## Which sessions are covered
 

@@ -1,83 +1,362 @@
-# Setup on Windows
+# Setup guide
 
-You need Windows 10 or 11, Claude Code 2.1.145 or later (in Claude Desktop or a terminal), and a Discord server where you can manage webhooks. Use your normal Windows account; administrator rights are not needed.
+This guide takes you from nothing to working notifications. You don't need to have used Discord before, and you don't need to know any programming.
 
-## 1. Create the Discord webhook
+If you already have a Discord server, skip to [Step 3](#step-3-make-a-channel-for-the-messages).
 
-1. In Discord, open the settings of the channel that should get the messages.
-2. Go to Integrations, then Webhooks, and choose New Webhook.
-3. Name it, for example ClaudePulse, and choose Copy Webhook URL.
+## Contents
 
-Anyone who has this URL can post to your channel, so treat it like a password. Don't paste it into a Claude session.
+- [What you need](#what-you-need)
+- [Words used in this guide](#words-used-in-this-guide)
+- [Step 1: Get Discord](#step-1-get-discord)
+- [Step 2: Make your own server](#step-2-make-your-own-server)
+- [Step 3: Make a channel for the messages](#step-3-make-a-channel-for-the-messages)
+- [Step 4: Create the webhook](#step-4-create-the-webhook)
+- [Step 5: Turn on Discord notifications](#step-5-turn-on-discord-notifications)
+- [Step 6: Get Claude ready](#step-6-get-claude-ready)
+- [Step 7: Download ClaudePulse](#step-7-download-claudepulse)
+- [Step 8: Install it](#step-8-install-it)
+- [Step 9: Try it for real](#step-9-try-it-for-real)
+- [What each message means](#what-each-message-means)
+- [Choose which messages you get](#choose-which-messages-you-get)
+- [Change the webhook](#change-the-webhook)
+- [Check it or send the samples again](#check-it-or-send-the-samples-again)
+- [Use it on another PC or with other people](#use-it-on-another-pc-or-with-other-people)
+- [Update](#update)
+- [Uninstall](#uninstall)
+- [What the installer changes on your PC](#what-the-installer-changes-on-your-pc)
 
-A private channel is a good choice, because the messages include your folder names. If several people share a channel, the messages do not say whose PC they came from; give each person their own webhook with their name on it.
+## What you need
 
-## 2. Install
+- A PC with Windows 10 or 11. Your normal Windows account is enough; you don't need administrator rights.
+- Claude Desktop with the Code tab, or Claude Code in a terminal. The Claude Code version must be 2.1.145 or later.
+- A free Discord account. Step 1 covers this.
 
-1. [Download the zip](https://github.com/NamanSharma1704/ClaudePulse/archive/refs/heads/main.zip) and extract all of it to a folder. Running it from inside the zip does not work.
-2. Double-click `Install.cmd`.
-3. Paste the webhook URL when asked. It stays hidden as you type.
+ClaudePulse reports on Claude Code sessions that run on your PC. It does not cover ordinary chats in the Chat tab, Cowork, or sessions that run in the cloud.
 
-Windows may warn you about a file from the internet. The scripts are plain text, so you can open them in Notepad before you decide to continue.
+## Words used in this guide
 
-The installer checks the webhook with Discord, sets everything up, runs its checks, and posts four sample messages to your channel. "ClaudePulse is ready" means that all of it worked.
+| Word | What it means |
+| :--- | :--- |
+| Discord server | Your own space in Discord. It is free, and you don't have to host or run anything |
+| Channel | One conversation inside a server. ClaudePulse posts its messages in a channel |
+| Webhook | A private web address that lets a program post messages in one channel |
+| Session | One conversation with Claude in the Code tab |
+| Hook | A feature of Claude Code that runs a small program when something happens |
 
-The installer makes three changes:
+## Step 1: Get Discord
 
-- It copies the handler to `%USERPROFILE%\.claude\hooks\claudepulse`.
-- It adds five hook entries to `%USERPROFILE%\.claude\settings.json`. Everything else in that file keeps its value, and the previous version is saved next to it as `settings.json.claudepulse-<time>.bak`.
-- It stores the encrypted webhook in the user environment variable `CLAUDEPULSE_DISCORD_WEBHOOK`.
+1. Go to [discord.com](https://discord.com) and create an account. You can use Discord in the browser or download the Windows app; both work the same way here.
+2. Discord sends you an email to confirm your address. Open it and confirm.
+3. If you want the messages on your phone, install the Discord app from your phone's app store and sign in with the same account.
 
-If `settings.json` is not valid JSON, the installer stops before changing anything.
+Do steps 2 to 4 on your PC. The phone app may not have the webhook settings.
 
-## 3. Try it for real
+## Step 2: Make your own server
 
-Send any request in the Code tab. You should see TASK STARTED, then TASK COMPLETED. For APPROVAL REQUIRED, ask for something that needs permission while the session is set to ask first.
+A server of your own keeps these messages away from everything else, and nobody can see it unless you invite them.
 
-Sessions that are already open normally pick up the hooks on their next request. If one doesn't, start a new session.
+1. In Discord, look at the column of round icons on the far left. Click the **+** icon, called **Add a Server**.
+2. Click **Create My Own**.
+3. Discord asks who the server is for. Click **For me and my friends**, or skip the question.
+4. Type a name, for example `Claude`, and click **Create**.
+
+Your new server opens. It already has a text channel called `general`.
+
+Discord changes its screens from time to time. If a button has a different name, look for the closest match, or see Discord's own page on [creating a server](https://support.discord.com/hc/en-us/articles/204849977).
+
+## Step 3: Make a channel for the messages
+
+On a new server of your own you can use `general` and skip this step. A separate channel is better if other people are on the server.
+
+1. Click the server's name at the top left and choose **Create Channel**.
+2. Pick **Text** as the type and give it a name, for example `claude-updates`.
+3. If other people are on the server, turn on **Private Channel**. The messages include the names of your project folders, which you may not want to share.
+4. Finish creating the channel.
+
+## Step 4: Create the webhook
+
+The webhook is the address that ClaudePulse sends its messages to.
+
+1. Click the server's name at the top left and choose **Server Settings**.
+2. In the list on the left, click **Integrations**.
+3. Click **Create Webhook**. If you see **Webhooks** instead, click that, then **New Webhook**.
+4. Discord creates a webhook with a name it made up. Click it to open its settings.
+5. Change the name to `ClaudePulse`. This is the name you will see next to each message. Discord does not allow names that contain "discord" or "clyde".
+6. Under **Channel**, choose the channel from step 3.
+7. If a **Save Changes** button appears, click it.
+8. Click **Copy Webhook URL**. The address is now on your clipboard, ready to paste in step 8.
+
+A webhook URL looks like this, with a long number and a long mix of letters and digits at the end:
+
+```
+https://discord.com/api/webhooks/123456789012345678/AbCdEf...
+```
+
+**Treat this address like a password.** Anyone who has it can post in your channel. Don't put it in a screenshot, a chat, or a Claude session. If it gets out, delete the webhook in Discord and create a new one.
+
+If you don't see **Integrations**, you are on a server that belongs to someone else. Ask the owner for the Manage Webhooks permission, or use your own server from step 2.
+
+Discord's own page on this is [Intro to Webhooks](https://support.discord.com/hc/en-us/articles/228383668).
+
+## Step 5: Turn on Discord notifications
+
+ClaudePulse posts ordinary messages, so Discord only alerts you if it is set to alert you for every message.
+
+1. Right-click your server's icon on the left and choose **Notification Settings**.
+2. Select **All Messages**.
+3. Make sure **Mute** is off for the server.
+
+On your phone, allow notifications when the Discord app asks. If you said no earlier, turn them on for Discord in the phone's own settings.
+
+While you are using Discord on your PC, Discord may hold back notifications on your phone. If they arrive late or not at all, look in Discord's **User Settings**, under **Notifications**, for **Push Notification Inactive Timeout** and choose the shortest time.
+
+## Step 6: Get Claude ready
+
+ClaudePulse adds itself to Claude Code's settings, so Claude Code has to have run at least once.
+
+1. Open Claude Desktop and sign in.
+2. Open the **Code** tab.
+3. Pick any folder on your PC, start a session, and send a short message such as `hello`.
+
+If you have used the Code tab before, you can skip this step.
+
+## Step 7: Download ClaudePulse
+
+1. [Download the zip](https://github.com/NamanSharma1704/ClaudePulse/archive/refs/heads/main.zip). It is called `ClaudePulse-main.zip` and usually lands in your Downloads folder.
+2. Right-click the zip and choose **Extract All**, then **Extract**.
+3. Open the new `ClaudePulse-main` folder. You may find another folder with the same name inside it; open that one too.
+
+You are in the right place when you see folders called `docs`, `src` and `tests`.
+
+Don't run anything from inside the zip itself. The installer needs the other files next to it.
+
+## Step 8: Install it
+
+### Start the installer
+
+Windows often hides the ends of file names, so you may see two files that are both called **Install**. Open the one whose type is **Windows Command Script**. With file name extensions showing, that is `Install.cmd`.
+
+Double-click it.
+
+Windows may warn you, because the file came from the internet. The scripts are plain text, so you can right-click any of them and open it in Notepad to see what it does. If you are happy to continue:
+
+- If a box says "Windows protected your PC", click **More info**, then **Run anyway**.
+- If a box asks whether you want to run or open the file, click **Run** or **Open**.
+- If Windows blocks it and offers no way to continue, close the box. Right-click the zip from step 7, choose **Properties**, tick **Unblock**, click **OK**, and extract it again.
+
+### Paste the webhook
+
+A window with text opens:
+
+```
+Paste your Discord webhook URL. It stays hidden as you type.
+Webhook URL:
+```
+
+Press **Ctrl+V** to paste, or right-click inside the window if that does nothing. You will see stars instead of the address, which is how it should be. Press **Enter**.
+
+If you copied something else since step 4, go back to Discord and click **Copy Webhook URL** again first.
+
+### Wait for the checks
+
+The installer now does everything else. When it works, the window looks like this. The text in your window may name different folders and versions.
+
+```
+Webhook stored, encrypted for your Windows account, in CLAUDEPULSE_DISCORD_WEBHOOK.
+Handler installed in C:\Users\You\.claude\hooks\claudepulse
+Hooks registered. Previous settings saved as C:\Users\You\.claude\settings.json.claudepulse-20260101-120000-000.bak
+
+Checking the installation...
+[ OK ] Claude Desktop runs Claude Code 2.1.355
+[ OK ] settings.json is valid
+[ OK ] Hooks are not switched off
+[ OK ] UserPromptSubmit hook is registered once
+[ OK ] Stop hook is registered once
+[ OK ] PermissionRequest hook is registered once
+[ OK ] StopFailure hook is registered once
+[ OK ] PostToolUseFailure hook is registered once
+[ OK ] common.ps1 is installed and current
+[ OK ] notify.ps1 is installed and current
+[ OK ] config.json is valid
+[ OK ] Group Policy allows local scripts
+[ OK ] A webhook is stored
+[ OK ] The webhook can be read and is a Discord URL
+[ OK ] Discord accepts the webhook
+
+All checks passed.
+
+Sending four sample messages to your Discord channel...
+[ OK ] Started delivered
+[ OK ] Approval delivered
+[ OK ] Completed delivered
+[ OK ] Failed delivered
+
+ClaudePulse is ready.
+Press any key to continue . . .
+```
+
+Look at your Discord channel. There should be four new messages. They are only samples, so the one that says TASK FAILED does not mean that anything is wrong.
+
+Press any key to close the window. You can delete the zip and the extracted folder now, or keep the folder for changing the webhook or uninstalling later.
+
+### If it stops with an error
+
+Nothing is broken, and you can run `Install.cmd` as often as you like. These are the most common messages:
+
+| Message | What to do |
+| :--- | :--- |
+| `That is not a Discord webhook URL` | Something else was on the clipboard. Click **Copy Webhook URL** in Discord and try again |
+| `Discord does not recognise that webhook` | The webhook was deleted, or part of the address is missing. Copy it again |
+| `.claude does not exist` | Do [Step 6](#step-6-get-claude-ready), then try again |
+| `needs 2.1.145 or later` | Update Claude Desktop, then try again |
+| `Extract the whole zip to a folder first` | You opened it from inside the zip. Go back to [Step 7](#step-7-download-claudepulse) |
+
+Every other message is explained in [Troubleshooting](TROUBLESHOOTING.md#the-installer-stops).
+
+## Step 9: Try it for real
+
+1. In Claude Desktop, open the **Code** tab and start a new session.
+2. Send a message, for example `What files are in this folder?`
+3. In Discord you should see 🚀 **TASK STARTED** right away, and ✅ **TASK COMPLETED** when Claude finishes.
+4. To see 🔐 **APPROVAL REQUIRED**, ask Claude: `Ask me a multiple choice question.` The message arrives when the question appears on your screen.
+
+A message in the channel looks like this:
+
+```
+ClaudePulse
+✅ TASK COMPLETED in my-project
+
+  Claude finished responding.
+  Project       Session
+  my-project    3f2a9c1e
+```
+
+Discord adds the time below it. If nothing arrives, go to [Troubleshooting](TROUBLESHOOTING.md).
+
+That's it. ClaudePulse now works in every local Claude Code session, including after you restart your PC. There is nothing to keep open.
+
+## What each message means
+
+| Message | What happened | What to do |
+| :--- | :--- | :--- |
+| 🚀 TASK STARTED | Claude received your request | Nothing |
+| ✅ TASK COMPLETED | Claude finished its reply | Go and read it |
+| 🔐 APPROVAL REQUIRED | Claude has stopped and is waiting for you | Open Claude and answer |
+| ❌ TASK FAILED | Claude's service returned an error, such as a usage limit or an expired sign-in | Open Claude; the message says which kind of error it was |
+| ⚠️ TASK FAILED (tool error) | One command or tool failed while Claude was working | Usually nothing. Claude often fixes this itself, and TASK COMPLETED follows |
+
+**Project** is the name of the folder Claude is working in. **Session** is a short code that tells sessions apart when you have several open.
+
+If you stop Claude yourself, no completed message is sent.
+
+Your prompts, Claude's replies, your code and your files are never sent to Discord.
 
 ## Choose which messages you get
 
-Edit `%USERPROFILE%\.claude\hooks\claudepulse\config.json` and set any of these to `false`. Changes apply from the next event.
+You get all of them at first. To switch some off:
+
+1. Press **Windows key + R**.
+2. Paste this line and press **Enter**. The file opens in Notepad.
+
+   ```
+   notepad %USERPROFILE%\.claude\hooks\claudepulse\config.json
+   ```
+
+3. Change `true` to `false` for each message you don't want. Leave the quotes and commas as they are.
+4. Save with **Ctrl+S** and close Notepad.
+
+This example switches off the started and tool error messages:
+
+```json
+{
+  "started": false,
+  "completed": true,
+  "approval": true,
+  "failed": true,
+  "toolFailures": false
+}
+```
 
 | Setting | Controls |
 | :--- | :--- |
-| `started` | TASK STARTED |
-| `completed` | TASK COMPLETED |
-| `approval` | APPROVAL REQUIRED |
-| `failed` | TASK FAILED, for API errors |
-| `toolFailures` | TASK FAILED (tool error) |
+| `started` | 🚀 TASK STARTED |
+| `completed` | ✅ TASK COMPLETED |
+| `approval` | 🔐 APPROVAL REQUIRED |
+| `failed` | ❌ TASK FAILED |
+| `toolFailures` | ⚠️ TASK FAILED (tool error) |
+
+The change applies from the next message. You don't need to restart anything.
 
 ## Change the webhook
 
-Open a terminal in the ClaudePulse folder and run:
+Do this if you want to use another channel, or if someone else got hold of the address.
 
-```powershell
-.\Install.cmd -ResetWebhook
-```
+1. Create a new webhook as in [Step 4](#step-4-create-the-webhook) and copy its URL.
+2. Open the ClaudePulse folder from step 7. Download it again if you deleted it.
+3. Click the address bar at the top of the folder window, type `powershell` and press **Enter**. A blue or black window opens in that folder.
+4. Paste this line and press **Enter**:
 
-No restart is needed. Delete the old webhook in Discord as well.
+   ```powershell
+   .\Install.cmd -ResetWebhook
+   ```
+
+5. Paste the new webhook URL when asked.
+6. In Discord, open **Server Settings**, then **Integrations**, then the old webhook, and delete it.
+
+You don't need to restart Claude.
+
+If you only want the messages in a different channel of the same server, there is a shorter way. Open the webhook in Discord, pick another channel and save. The address stays the same, so there is nothing to change on your PC.
 
 ## Check it or send the samples again
 
-Double-clicking `Install.cmd` again is safe and repeats every check. To run one part only:
+Double-click `Install.cmd` again. It keeps your webhook and your choices, repeats every check, and sends the samples again.
+
+To run only one part, open a window in the ClaudePulse folder as in [Change the webhook](#change-the-webhook), steps 2 and 3. This checks everything without posting a message:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Validate.ps1
 ```
 
+This sends one sample. The choices are `Started`, `Completed`, `Approval`, `Failed` and `All`:
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Test-Notifications.ps1 -Event Approval
 ```
 
-The first contacts Discord to confirm that the webhook exists, but posts nothing. For the second, the types are `Started`, `Completed`, `Approval`, `Failed` and `All`.
+## Use it on another PC or with other people
+
+ClaudePulse is installed for one Windows account on one PC. Repeat steps 6 to 8 on each PC, and in each Windows account, that should send messages.
+
+The messages do not say which PC or person they came from. Create a separate webhook for each one, and give it a name such as `ClaudePulse laptop` or `ClaudePulse Sam`. That name appears next to the message. The webhooks can all post in the same channel.
+
+Don't send other people your webhook URL. Everyone can create their own.
 
 ## Update
 
-Extract the new version and double-click its `Install.cmd`. It replaces the handler, keeps your `config.json` and stored webhook, and does not add the hooks twice.
+1. Download and extract the new version as in [Step 7](#step-7-download-claudepulse).
+2. Double-click its `Install.cmd`.
+
+It keeps your webhook and your choices.
 
 ## Uninstall
 
-Double-click `Uninstall.cmd`. It removes the five hook entries, the handler folder with its logs, and the stored webhook. Your other hooks and settings stay. If you plan to reinstall, run `.\Uninstall.cmd -KeepWebhook` instead.
+1. Open the ClaudePulse folder from step 7. Download it again if you deleted it.
+2. Double-click `Uninstall.cmd`. If you see two files called **Uninstall**, it is the one whose type is **Windows Command Script**.
+3. In Discord, open **Server Settings**, then **Integrations**, then the webhook, and delete it. After that, the address no longer works for anyone.
 
-The `.bak` files stay in `%USERPROFILE%\.claude`; delete them when you no longer want them. To revoke the webhook itself, delete it in Discord.
+Your other Claude settings stay as they are.
+
+If you plan to install it again later, you can keep the stored webhook by running `.\Uninstall.cmd -KeepWebhook` in a window opened in that folder.
+
+## What the installer changes on your PC
+
+You don't need this part to use ClaudePulse. It is here so you know exactly what was added.
+
+- It copies the program to `%USERPROFILE%\.claude\hooks\claudepulse`. Its log is in the `logs` folder there.
+- It adds five entries to Claude's settings file, `%USERPROFILE%\.claude\settings.json`. Everything else in that file keeps its value. The previous version is saved next to it, with a name that ends in `.bak`.
+- It stores the webhook in a Windows environment variable called `CLAUDEPULSE_DISCORD_WEBHOOK`, encrypted so that other Windows accounts cannot read it.
+
+If the settings file is damaged, the installer stops before it changes anything.
+
+Uninstalling removes all three, but leaves the `.bak` files. You can delete those when you no longer want them.
