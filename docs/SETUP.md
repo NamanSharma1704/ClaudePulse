@@ -94,18 +94,18 @@ A webhook URL looks like this, with a long number and a long mix of letters and 
 https://discord.com/api/webhooks/123456789012345678/AbCdEf...
 ```
 
-**Treat this address like a password.** Anyone who has it can post in your channel. Don't put it in a screenshot, a chat, or a Claude session. If it gets out, delete the webhook in Discord and create a new one.
+**Treat this address like a password.** Anyone who has it can post in your channel. Don't put it in a screenshot, a channel or a Claude session. If it gets out, delete the webhook in Discord and create a new one.
 
-If you don't see **Integrations**, you are on a server that belongs to someone else. Ask the owner for the Manage Webhooks permission, or use your own server from step 2.
+If you don't see **Integrations**, you are on a server that belongs to someone else. Ask the owner to create a webhook for you, as described in [Share a server with other people](#share-a-server-with-other-people), or use your own server from step 2.
 
 Discord's own page on this is [Intro to Webhooks](https://support.discord.com/hc/en-us/articles/228383668).
 
 ## Step 5: Turn on Discord notifications
 
-ClaudePulse posts ordinary messages, so Discord only alerts you if it is set to alert you for every message.
+Unless a message @mentions you, Discord only alerts you if it is set to alert you for every message.
 
 1. Right-click your server's icon on the left and choose **Notification Settings**.
-2. Select **All Messages**.
+2. Select **All Messages**. If you share the channel with other ClaudePulse users, select **Only @mentions** instead, and enter your user ID in step 8.
 3. Make sure **Mute** is off for the server.
 
 On your phone, allow notifications when the Discord app asks. If you said no earlier, turn them on for Discord in the phone's own settings.
@@ -360,17 +360,25 @@ Several people can use ClaudePulse in the same Discord server, even in the same 
 ✅ TASK COMPLETED in their-project for @alex
 ```
 
-1. Everyone installs ClaudePulse on their own PC, following this guide from step 4.
-2. Everyone creates their own webhook. This needs the Manage Webhooks permission; the server's owner can also create the webhooks and send each person theirs privately.
-3. Everyone enters their own Discord user ID when the installer asks. See [Say whose messages these are](#say-whose-messages-these-are).
+### If it is your server
+
+1. Invite each person. Right-click the server's icon, choose **Invite People** (it may be called **Invite to Server**), and send them the link. The link can expire, so send a new one if it stops working.
+2. If the channel is private, let each person in. Right-click the channel, choose **Edit Channel**, then **Permissions**, and use **Add members or roles**.
+3. Create a separate webhook for each person, as in [Step 4](#step-4-create-the-webhook), all pointing to the same channel. Send each person only their own address, in a private message. If one gets out, you can then delete it without affecting anyone else.
+
+People can also create their own webhook if you give them the Manage Webhooks permission. That permission lets them see the server's other webhooks and their addresses too, so only give it to people you trust.
+
+### What each person does
+
+1. Create a Discord account if you don't have one ([Step 1](#step-1-get-discord)), then open the invite link to join the server.
+2. Follow [Step 5](#step-5-turn-on-discord-notifications), but select **Only @mentions**. You are then alerted only about your own Claude.
+3. Follow steps 6 to 9 on your own PC. Paste your own webhook address, and enter your own Discord user ID when the installer asks. See [Say whose messages these are](#say-whose-messages-these-are).
+
+### Who gets alerted and who can read the messages
 
 With a user ID, Discord pings only that person, and only for TASK COMPLETED, APPROVAL REQUIRED and TASK FAILED. The other messages show the name without a ping.
 
-To be alerted only about your own Claude, right-click the server's icon, choose **Notification Settings** and select **Only @mentions** instead of the setting from step 5. Each person does this for themselves.
-
-Everyone who can see the channel can read the messages, including the names of your project folders. If you don't want that, give each person a private channel. In a private channel, Discord can only alert people who have access to it.
-
-People with the Manage Webhooks permission can also see the server's other webhooks and their addresses, so only give it to people you trust.
+Everyone who can see the channel can read the messages, including the names of your project folders. If you don't want that, give each person a private channel. Discord can only alert people who can see the channel.
 
 ### Change or remove the name
 
@@ -384,7 +392,7 @@ To remove it, use `-User ""`.
 
 ## Use it on another PC
 
-ClaudePulse is installed for one Windows account on one PC. Repeat steps 6 to 8 on each PC, and in each Windows account, that should send messages.
+ClaudePulse is installed for one Windows account on one PC. Repeat steps 6 to 8 on each PC, and in each Windows account, that should send messages. Enter the same user ID each time if you want to be mentioned.
 
 To see which PC a message came from, create a separate webhook for each one and name it in Discord, for example `ClaudePulse laptop`. That name appears as the sender.
 

@@ -12,7 +12,7 @@ It uses Claude Code's own hooks, the Windows PowerShell 5.1 that ships with Wind
 | ❌ TASK FAILED | `StopFailure` | The Claude API returned an error and the turn ended |
 | ⚠️ TASK FAILED (tool error) | `PostToolUseFailure` | A command or tool failed; sent at most once per request |
 
-Claude often recovers from a failed tool, so a tool error can be followed by TASK COMPLETED. Switch those messages off with `toolFailures` in the config if you find them noisy.
+Claude often recovers from a failed tool, so a tool error can be followed by TASK COMPLETED. You can switch off any kind of message: see [Choose which messages you get](docs/SETUP.md#choose-which-messages-you-get).
 
 ## What you need
 
@@ -27,12 +27,13 @@ Administrator rights are not needed.
 1. In Discord, open the channel's settings, then Integrations, then Webhooks. Create a webhook and copy its URL.
 2. [Download the zip](https://github.com/NamanSharma1704/ClaudePulse/archive/refs/heads/main.zip) and extract all of it to a folder.
 3. Double-click `Install.cmd` and paste the URL when asked.
+4. Say whose messages these are: your Discord user ID to be @mentioned, or just a name. Press Enter to skip this if nobody else uses the channel.
 
 The installer checks everything and posts four sample messages to your channel. To remove ClaudePulse, double-click `Uninstall.cmd`.
 
 Several people can share one Discord channel. Each message can end with the person's name or a real @mention, such as "TASK COMPLETED in `my-project` for @sam", and Discord then pings only that person. See [Share a server with other people](docs/SETUP.md#share-a-server-with-other-people).
 
-Each person installs it on their own PC with their own webhook. Nothing in this folder contains a webhook or any personal setting, so you can pass it on as it is.
+Each person installs it on their own PC with their own webhook and their own user ID. To change yours later, open a terminal in this folder and run, for example, `.\Install.cmd -User "Sam Lee"` with your own ID or name. Nothing in this folder contains a webhook or any personal setting, so you can pass it on as it is.
 
 New to Discord? [docs/SETUP.md](docs/SETUP.md) explains every step, starting with creating an account. If something does not arrive, see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
@@ -68,7 +69,7 @@ logs\claudepulse.log
 
 ## What is sent
 
-The status, the folder name, the first eight characters of the session ID, the time, and one fixed sentence. If you set a user ID or name, that is included too. That sentence can include a tool name, such as Bash, or a count of background tasks.
+The status, the folder name, the first eight characters of the session ID, the time, and one fixed sentence, which can include a tool name, such as Bash, or a count of background tasks. If you set a user ID or name, that is included too.
 
 The handler skips over prompts, replies, commands, file contents and error text. It does look at the start of a prompt to recognise turns that Claude started itself, and discards it straight after.
 
