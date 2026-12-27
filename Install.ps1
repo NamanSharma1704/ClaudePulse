@@ -9,7 +9,7 @@ Asks for a new webhook URL even if one is already stored.
 .PARAMETER SkipWebhook
 Installs the hooks without asking any questions. Nothing is sent until a webhook is stored.
 .PARAMETER User
-Whose messages these are: a Discord user ID, which mentions you, or a plain name. Use "" to remove it.
+Whose messages these are: a Discord user ID, which mentions you, or a plain name. Use " " to remove it.
 .PARAMETER ClaudeDir
 Claude's settings folder. Defaults to CLAUDE_CONFIG_DIR, or .claude in your user folder.
 #>

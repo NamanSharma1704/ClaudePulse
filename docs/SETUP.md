@@ -373,6 +373,7 @@ People can also create their own webhook if you give them the Manage Webhooks pe
 1. Create a Discord account if you don't have one ([Step 1](#step-1-get-discord)), then open the invite link to join the server.
 2. Follow [Step 5](#step-5-turn-on-discord-notifications), but select **Only @mentions**. You are then alerted only about your own Claude.
 3. Follow steps 6 to 9 on your own PC. Paste your own webhook address, and enter your own Discord user ID when the installer asks. See [Say whose messages these are](#say-whose-messages-these-are).
+4. If your address gets out, or you stop using ClaudePulse, ask the server's owner to delete your webhook.
 
 ### Who gets alerted and who can read the messages
 
@@ -388,7 +389,7 @@ Open a window in the ClaudePulse folder as in [Change the webhook](#change-the-w
 .\Install.cmd -User 123456789012345678
 ```
 
-To remove it, use `-User ""`.
+To remove it, use `-User " "`, with a space between the quotes.
 
 ## Use it on another PC
 
